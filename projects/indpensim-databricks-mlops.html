@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Testing a fermentation soft sensor across control strategies on Databricks · Salvatore Barbagallo</title>
+  <meta name="description" content="A penicillin soft sensor built on simulated IndPenSim data with Delta tables, MLflow and a Databricks Job. A random row split reports an error of 0.110 g/L for a model that scores 1.486 g/L on whole runs it has not seen."/>
+  <meta name="author" content="Salvatore Barbagallo"/>
+  <link rel="canonical" href="https://barbavegeta.github.io/projects/indpensim-databricks-mlops.html"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="theme-color" content="#f7efd9" media="(prefers-color-scheme: light)"/>
+  <meta name="theme-color" content="#0b1215" media="(prefers-color-scheme: dark)"/>
+  <meta property="og:type" content="article"/>
+  <meta property="og:title" content="Testing a fermentation soft sensor across control strategies on Databricks · Salvatore Barbagallo"/>
+  <meta property="og:description" content="A penicillin soft sensor built on simulated IndPenSim data with Delta tables, MLflow and a Databricks Job. A random row split reports an error of 0.110 g/L for a model that scores 1.486 g/L on whole runs it has not seen."/>
+  <meta property="og:url" content="https://barbavegeta.github.io/projects/indpensim-databricks-mlops.html"/>
+  <meta property="og:locale" content="en_GB"/>
+  <meta property="og:image" content="https://barbavegeta.github.io/assets/img/og-share.png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta property="og:image:alt" content="Salvatore Barbagallo, bioinformatician: prioritising drug targets, from GWAS to single cells. Schematic Manhattan plot of Parkinson’s disease risk loci with GPNMB highlighted."/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:image" content="https://barbavegeta.github.io/assets/img/og-share.png"/>
+  <meta name="twitter:image:alt" content="Salvatore Barbagallo, bioinformatician: prioritising drug targets, from GWAS to single cells. Schematic Manhattan plot of Parkinson’s disease risk loci with GPNMB highlighted."/>
+  <meta name="twitter:title" content="Testing a fermentation soft sensor across control strategies on Databricks · Salvatore Barbagallo"/>
+  <meta name="twitter:description" content="A penicillin soft sensor built on simulated IndPenSim data with Delta tables, MLflow and a Databricks Job. A random row split reports an error of 0.110 g/L for a model that scores 1.486 g/L on whole runs it has not seen."/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1a1f'/%3E%3Ctext x='32' y='43' font-family='Menlo,Consolas,monospace' font-size='28' font-weight='700' fill='%233fc1ae' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E"/>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1a1f'/%3E%3Ctext x='32' y='43' font-family='Menlo,Consolas,monospace' font-size='28' font-weight='700' fill='%233fc1ae' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E"/>
+  <script>
+    (function () {
+      var d = document.documentElement; d.classList.add('js');
+      try {
+        var stored = localStorage.getItem('sb3-theme');
+        d.setAttribute('data-theme', stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+      } catch (e) { /* storage blocked: CSS falls back to the OS preference */ }
+    })();
+  </script>
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-KDBND1PJP7"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-KDBND1PJP7');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../assets/css/site.css"/>
+  <script src="../assets/js/site.js" defer></script>
+
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></symbol>
+  <symbol id="ico-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="ico-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="ico-arrow-up" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="6"/><polyline points="5 13 12 6 19 13"/></symbol>
+  <symbol id="ico-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></symbol>
+  <symbol id="ico-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="ico-linkedin" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></symbol>
+</svg>
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html" aria-label="Salvatore Barbagallo, home">
+      <span class="brand-mark" aria-hidden="true">SB</span>
+      <span class="brand-name">Salvatore Barbagallo</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="../projects.html" class="nav-link active" aria-current="page">Projects</a>
+      <a href="../about.html" class="nav-link">About</a>
+      <a href="../docs/Salvatore_Barbagallo_CV.pdf" class="nav-link" target="_blank" rel="noopener">Resume<span class="ext" aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="nav-actions">
+      <div class="nav-social">
+        <a href="https://github.com/barbavegeta" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg class="i i-fill" aria-hidden="true"><use href="#ico-github"/></svg></a>
+        <a href="https://www.linkedin.com/in/salvatore-barbagallo" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg class="i i-fill" aria-hidden="true"><use href="#ico-linkedin"/></svg></a>
+        <a href="mailto:barbagallo1@hotmail.it" aria-label="Email" title="Email"><svg class="i" aria-hidden="true"><use href="#ico-mail"/></svg></a>
+      </div>
+      <button class="btn btn-icon" id="themeBtn" type="button" aria-label="Toggle theme">
+        <svg class="i" id="themeIcon" aria-hidden="true"><use href="#ico-moon"/></svg>
+      </button>
+      <button class="btn btn-icon hamburger" id="hamburgerBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile menu">
+  <a href="../index.html" class="mobile-nav-link">Home</a>
+  <a href="../projects.html" class="mobile-nav-link active" aria-current="page">Projects</a>
+  <a href="../about.html" class="mobile-nav-link">About</a>
+  <a href="../docs/Salvatore_Barbagallo_CV.pdf" class="mobile-nav-link" target="_blank" rel="noopener">Resume ↗</a>
+  <div class="mobile-nav-cv">
+    <a class="btn" href="https://github.com/barbavegeta" target="_blank" rel="noopener"><svg class="i i-fill" aria-hidden="true"><use href="#ico-github"/></svg>GitHub</a>
+    <a class="btn" href="https://www.linkedin.com/in/salvatore-barbagallo" target="_blank" rel="noopener"><svg class="i i-fill" aria-hidden="true"><use href="#ico-linkedin"/></svg>LinkedIn</a>
+    <a class="btn" href="mailto:barbagallo1@hotmail.it"><svg class="i" aria-hidden="true"><use href="#ico-mail"/></svg>Email</a>
+  </div>
+</div>
+
+<main class="wrap" id="main">
+
+  <article>
+    <header class="cs-hero">
+      <a class="crumb" href="../projects.html">← All projects</a>
+      <p class="kicker">Process data · MLOps · Validation</p>
+      <h1>Testing a fermentation soft sensor across control strategies on Databricks</h1>
+      <p class="lead">A soft sensor that estimates penicillin concentration from a fermentation’s online sensors, built with Delta tables, MLflow and a Databricks Job. The data is simulated. The project asks how such a model should be tested, and shows how far a random row split overstates what it can do on a new run.</p>
+      <div class="cs-actions">
+        <a class="btn" href="https://github.com/barbavegeta/indpensim-databricks-mlops" target="_blank" rel="noopener"><svg class="i i-fill" aria-hidden="true"><use href="#ico-github"/></svg>View the code ↗</a>
+      </div>
+      <dl class="cs-meta"><div><dt>Context</dt><dd>Portfolio project</dd></div><div><dt>Data</dt><dd>IndPenSim, a public simulated benchmark: 100 runs of a 100,000 litre penicillin fermentation, recorded every 0.2 h</dd></div><div><dt>Methods</dt><dd>Cross-validation grouped by run, testing on a different control strategy, ridge regression, Extra Trees, gradient boosting, paired bootstrap over runs</dd></div><div><dt>Stack</dt><dd>Databricks, Delta Lake, Unity Catalog, MLflow, PySpark, pandas, scikit-learn</dd></div></dl>
+      <figure class="cs-cover"><img src="../assets/img/indpensim-split-comparison.webp" width="2058" height="881" alt="Dot plot of mean per-run RMSE for ten models. Under a random row split the tree models have errors between 0.1 and 0.6 grams per litre; split by run, all fitted models lie between 1.3 and 1.6." decoding="async"/><figcaption>Error of every candidate on the same 60 simulated runs, split two ways. Diamonds show the models also scored on the automated-control runs.</figcaption></figure>
+      <div class="cs-stats"><div class="cs-stat"><b>0.110</b><span>g/L error for Extra Trees under a random row split</span></div><div class="cs-stat"><b>1.486</b><span>g/L error for the same model when whole runs are held out</span></div><div class="cs-stat"><b>1.261</b><span>g/L error of the registered model on 30 runs under a control strategy it never saw</span></div></div>
+    </header>
+
+    <div class="cs-layout">
+      <nav class="toc" aria-label="On this page"><span class="mono-label">On this page</span><a href="#question">The question</a><a href="#design">Design</a><a href="#results">Results</a><a href="#shift">Control strategy</a><a href="#faults">Fault runs</a><a href="#pipeline">Pipeline</a><a href="#limits">Limits</a></nav>
+      <div class="cs-body">
+      <section class="cs-sec" id="question" aria-labelledby="question-h">
+        <span class="kicker">The question</span>
+        <h2 id="question-h">Will the model work on the next run?</h2>
+        <p>Penicillin concentration is usually measured offline, hours apart. A soft sensor fills the gaps by estimating it from signals such as pH, off-gas and feed rates. Its users need to know how well it does on a run it has never seen, possibly one that is controlled differently.</p>
+        <p>A random row split cannot answer that. Neighbouring rows of a run differ by a median of 0.031 g/L, while different runs at 150 h vary with a standard deviation of 2.892 g/L. With rows dealt out at random, almost every test row has a neighbour from its own run in training, and a flexible model can copy the answer.</p>
+      </section>
+<section class="cs-sec" id="design" aria-labelledby="design-h">
+        <span class="kicker">Design</span>
+        <h2 id="design-h">Whole runs held out, then a new control strategy</h2>
+        <ol class="steps"><li><strong>Runs 1–60, fixed recipe and operator-adjusted.</strong> Each candidate is cross-validated with five random row folds and again with five folds of whole runs. The rows are the same, so the gap comes from the split.</li><li><strong>Selection.</strong> The lowest mean per-run RMSE in the grouped folds wins. That model is refitted on runs 1–60 and registered.</li><li><strong>Runs 61–90, automated control.</strong> Scored after the model is chosen.</li><li><strong>Runs 91–100, injected equipment faults.</strong> Kept out of training and selection, and reported separately.</li></ol><p>RMSE is calculated for each run and then averaged, so long runs do not dominate. A baseline that knows only the elapsed time is scored beside every model.</p>
+      </section>
+<section class="cs-sec" id="results" aria-labelledby="results-h">
+        <span class="kicker">Results</span>
+        <h2 id="results-h">The random split understates the error, most of all for flexible models</h2>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Model</th><th>Random rows</th><th>Split by run</th><th>Automated</th><th>Faults</th></tr></thead><tbody><tr class="hl"><td>Ridge (registered)</td><td class="num">1.163</td><td class="num">1.348</td><td class="num">1.261</td><td class="num">3.950</td></tr><tr><td>Extra Trees</td><td class="num">0.110</td><td class="num">1.486</td><td class="num">1.184</td><td class="num">2.458</td></tr><tr><td>Elapsed time only (baseline)</td><td class="num">3.382</td><td class="num">3.333</td><td class="num">2.425</td><td class="num">6.651</td></tr></tbody></table></div><p>Values are mean per-run RMSE in g/L. The first two columns are cross-validation on runs 1–60, the third is runs 61–90 and the last is runs 91–100. Extra Trees looks almost perfect under the random split and falls behind all five ridge models when whole runs are held out. Ridge has little capacity to memorise a run, so its two scores are closer. Pooled R² barely registers the problem: for Extra Trees it goes from 0.9998 to 0.9677, and the elapsed-time baseline already reaches 0.8279.</p><p>Ridge won the grouped comparison without a clear margin. Extra Trees was worse by 0.138 g/L, with a 95% bootstrap interval of −0.010 to 0.291.</p>
+      </section>
+<section class="cs-sec" id="shift" aria-labelledby="shift-h">
+        <span class="kicker">Control strategy</span>
+        <h2 id="shift-h">The automated runs are easier, so the lower error needs context</h2>
+        <p>The registered model scores 1.261 g/L on the automated-control runs, slightly below its cross-validated 1.348. These runs are also more alike: their final concentrations have a standard deviation of 2.727 g/L, against 8.419 in runs 1–60. Measured against the baseline the model loses ground, from 40% of the baseline’s error in cross-validation to 52% here.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Hours since start</th><th>Ridge (registered)</th><th>Elapsed time only</th></tr></thead><tbody><tr><td>0–50</td><td class="num">0.954</td><td class="num">0.139</td></tr><tr><td>50–100</td><td class="num">0.980</td><td class="num">0.586</td></tr><tr><td>100–150</td><td class="num">1.389</td><td class="num">1.290</td></tr><tr><td>Over 150</td><td class="num">1.737</td><td class="num">4.364</td></tr></tbody></table></div><p>Pooled RMSE in g/L on runs 61–90. Until 150 h the clock is the better guide, and all of the model’s advantage comes afterwards. Extra Trees scored 1.184 g/L on these runs. Its difference from ridge has an interval of −0.270 to 0.122 g/L, too wide to rank the two, and the model chosen beforehand stays registered.</p>
+      </section>
+<section class="cs-sec" id="faults" aria-labelledby="faults-h">
+        <span class="kicker">Fault runs</span>
+        <h2 id="faults-h">Equipment faults break the model without warning</h2>
+        <figure class="fig"><div class="well"><img src="../assets/img/indpensim-run-trajectories.webp" width="2374" height="858" alt="Simulated and estimated penicillin concentration over time for runs 64, 98 and 92. The estimate follows run 64 closely, drops during faults in run 98 and recovers, and falls below zero late in run 92." loading="lazy" decoding="async"/></div><figcaption>The automated and fault runs with the median error, and the fault run with the largest. Grey bands mark active faults.</figcaption></figure>
+        <p>Mean per-run error rises to 3.950 g/L. Pooled over rows, it is 0.905 g/L before the first fault and 7.173 g/L while a fault is active. At least one sensor is outside its training range on 42.9% of fault-active rows, against 2.9% on automated-control runs. A linear model keeps extrapolating there, and its lowest estimate on a fault run is −18.255 g/L. Extra Trees cannot leave the range of its training targets and does better on these ten runs, at 2.458 g/L. Using the registered model would need a check that its inputs are in range.</p>
+      </section>
+<section class="cs-sec" id="pipeline" aria-labelledby="pipeline-h">
+        <span class="kicker">Pipeline</span>
+        <h2 id="pipeline-h">One job from raw file to predictions</h2>
+        <ol class="steps"><li><strong>Bronze.</strong> The raw file is read by position, because its header has two more names than the rows have values.</li><li><strong>Silver.</strong> 113,935 typed rows, one per run per 0.2 h, with checks that stop the job on gaps, duplicates or missing values.</li><li><strong>Gold.</strong> 134 features from the same run up to that moment: lags, rolling windows, cumulative flows and elapsed time. A test confirms that later rows cannot change earlier features.</li><li><strong>Train.</strong> Every cross-validation and final fit is an MLflow run, and the chosen model is registered in Unity Catalog.</li><li><strong>Predict and evaluate.</strong> Batch inference loads the registered model, scores runs 61–100 and writes the result tables.</li></ol><p>The job, the experiment and a dashboard are defined in one Databricks bundle and run on serverless compute.</p>
+      </section>
+<section class="cs-sec" id="limits" aria-labelledby="limits-h">
+        <span class="kicker">Limits</span>
+        <h2 id="limits-h">Limits worth knowing</h2>
+        <ul class="bullets"><li>All data is simulated. Sensor noise, drift and missing values may not match a real plant’s.</li><li>In the first 50 h of the automated runs the ridge model returns 1,647 negative concentrations out of 7,500 estimates, which is physically impossible.</li><li>There are 30 automated-control runs and 10 fault runs, so the intervals are wide.</li><li>Substrate concentration is left out, because a plant would often have no online sensor for it.</li></ul>
+      </section>
+      </div>
+    </div>
+
+    <nav class="next-proj" aria-label="More projects">
+      <a href="../projects/pd-biomarker-model.html"><span class="mono-label">← Previous</span><strong>A Parkinson’s biomarker data model, and an AI mapping agent held to a frozen gold standard</strong></a>
+      <a class="nx" href="../projects/gpnmb-mendelian-randomisation.html"><span class="mono-label">Next →</span><strong>GPNMB and Parkinson’s disease: Mendelian randomisation and colocalisation</strong></a>
+    </nav>
+  </article>
+
+
+  <section class="cta reveal" aria-labelledby="cta-h">
+    <div>
+      <h2 id="cta-h">Get in touch</h2>
+      <p>I’m looking for bioinformatics roles in statistical genetics, transcriptomics and NGS analysis, especially where clinical or cell and gene therapy experience helps. Based in London, open to hybrid and remote.</p>
+    </div>
+    <div class="cta-side">
+      <a class="cta-email" href="mailto:barbagallo1@hotmail.it">barbagallo1@hotmail.it</a>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="../docs/Salvatore_Barbagallo_CV.pdf" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ico-download"/></svg>Curriculum Vitae</a>
+        <a class="btn" href="https://www.linkedin.com/in/salvatore-barbagallo" target="_blank" rel="noopener"><svg class="i i-fill" aria-hidden="true"><use href="#ico-linkedin"/></svg>LinkedIn</a>
+        <a class="btn" href="https://github.com/barbavegeta" target="_blank" rel="noopener"><svg class="i i-fill" aria-hidden="true"><use href="#ico-github"/></svg>GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to top" title="Back to top">
+  <svg class="i" aria-hidden="true"><use href="#ico-arrow-up"/></svg>
+</button>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>© <span id="yr">2026</span> Salvatore Barbagallo · London, UK</span>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../index.html">Home</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../about.html">About</a>
+      <a href="../docs/Salvatore_Barbagallo_CV.pdf" target="_blank" rel="noopener">Resume ↗</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
