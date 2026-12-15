@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>A clinical trial moved from CDISC SDTM and ADaM to OMOP, and what it loses on the way · Salvatore Barbagallo</title>
+  <meta name="description" content="The public CDISC Pilot 01 trial, re-derived in ADaM with admiral and mapped from SDTM to the OMOP CDM. A plain OMOP query gives a low-dose ADAS-Cog change of −0.01 points where the trial’s own dataset gives 2.00."/>
+  <meta name="author" content="Salvatore Barbagallo"/>
+  <link rel="canonical" href="https://barbavegeta.github.io/projects/cdisc-pilot-omop.html"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="theme-color" content="#f7efd9" media="(prefers-color-scheme: light)"/>
+  <meta name="theme-color" content="#0b1215" media="(prefers-color-scheme: dark)"/>
+  <meta property="og:type" content="article"/>
+  <meta property="og:title" content="A clinical trial moved from CDISC SDTM and ADaM to OMOP, and what it loses on the way · Salvatore Barbagallo"/>
+  <meta property="og:description" content="The public CDISC Pilot 01 trial, re-derived in ADaM with admiral and mapped from SDTM to the OMOP CDM. A plain OMOP query gives a low-dose ADAS-Cog change of −0.01 points where the trial’s own dataset gives 2.00."/>
+  <meta property="og:url" content="https://barbavegeta.github.io/projects/cdisc-pilot-omop.html"/>
+  <meta property="og:locale" content="en_GB"/>
+  <meta property="og:image" content="https://barbavegeta.github.io/assets/img/og-share.png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta property="og:image:alt" content="Salvatore Barbagallo, bioinformatician: prioritising drug targets, from GWAS to single cells. Schematic Manhattan plot of Parkinson’s disease risk loci with GPNMB highlighted."/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:image" content="https://barbavegeta.github.io/assets/img/og-share.png"/>
+  <meta name="twitter:image:alt" content="Salvatore Barbagallo, bioinformatician: prioritising drug targets, from GWAS to single cells. Schematic Manhattan plot of Parkinson’s disease risk loci with GPNMB highlighted."/>
+  <meta name="twitter:title" content="A clinical trial moved from CDISC SDTM and ADaM to OMOP, and what it loses on the way · Salvatore Barbagallo"/>
+  <meta name="twitter:description" content="The public CDISC Pilot 01 trial, re-derived in ADaM with admiral and mapped from SDTM to the OMOP CDM. A plain OMOP query gives a low-dose ADAS-Cog change of −0.01 points where the trial’s own dataset gives 2.00."/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1a1f'/%3E%3Ctext x='32' y='43' font-family='Menlo,Consolas,monospace' font-size='28' font-weight='700' fill='%233fc1ae' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E"/>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1a1f'/%3E%3Ctext x='32' y='43' font-family='Menlo,Consolas,monospace' font-size='28' font-weight='700' fill='%233fc1ae' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E"/>
+  <script>
+    (function () {
+      var d = document.documentElement; d.classList.add('js');
+      try {
+        var stored = localStorage.getItem('sb3-theme');
+        d.setAttribute('data-theme', stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+      } catch (e) { /* storage blocked: CSS falls back to the OS preference */ }
+    })();
+  </script>
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-KDBND1PJP7"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-KDBND1PJP7');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../assets/css/site.css"/>
+  <script src="../assets/js/site.js" defer></script>
+
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></symbol>
+  <symbol id="ico-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="ico-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="ico-arrow-up" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="6"/><polyline points="5 13 12 6 19 13"/></symbol>
+  <symbol id="ico-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></symbol>
+  <symbol id="ico-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="ico-linkedin" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></symbol>
+</svg>
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html" aria-label="Salvatore Barbagallo, home">
+      <span class="brand-mark" aria-hidden="true">SB</span>
+      <span class="brand-name">Salvatore Barbagallo</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="../projects.html" class="nav-link active" aria-current="page">Projects</a>
+      <a href="../about.html" class="nav-link">About</a>
+      <a href="../docs/Salvatore_Barbagallo_CV.pdf" class="nav-link" target="_blank" rel="noopener">Resume<span class="ext" aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="nav-actions">
+      <div class="nav-social">
+        <a href="https://github.com/barbavegeta" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg class="i i-fill" aria-hidden="true"><use href="#ico-github"/></svg></a>
+        <a href="https://www.linkedin.com/in/salvatore-barbagallo" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg class="i i-fill" aria-hidden="true"><use href="#ico-linkedin"/></svg></a>
+        <a href="mailto:barbagallo1@hotmail.it" aria-label="Email" title="Email"><svg class="i" aria-hidden="true"><use href="#ico-mail"/></svg></a>
+      </div>
+      <button class="btn btn-icon" id="themeBtn" type="button" aria-label="Toggle theme">
+        <svg class="i" id="themeIcon" aria-hidden="true"><use href="#ico-moon"/></svg>
+      </button>
+      <button class="btn btn-icon hamburger" id="hamburgerBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile menu">
+  <a href="../index.html" class="mobile-nav-link">Home</a>
+  <a href="../projects.html" class="mobile-nav-link active" aria-current="page">Projects</a>
+  <a href="../about.html" class="mobile-nav-link">About</a>
+  <a href="../docs/Salvatore_Barbagallo_CV.pdf" class="mobile-nav-link" target="_blank" rel="noopener">Resume ↗</a>
+  <div class="mobile-nav-cv">
+    <a class="btn" href="https://github.com/barbavegeta" target="_blank" rel="noopener"><svg class="i i-fill" aria-hidden="true"><use href="#ico-github"/></svg>GitHub</a>
+    <a class="btn" href="https://www.linkedin.com/in/salvatore-barbagallo" target="_blank" rel="noopener"><svg class="i i-fill" aria-hidden="true"><use href="#ico-linkedin"/></svg>LinkedIn</a>
+    <a class="btn" href="mailto:barbagallo1@hotmail.it"><svg class="i" aria-hidden="true"><use href="#ico-mail"/></svg>Email</a>
+  </div>
+</div>
+
+<main class="wrap" id="main">
+
+  <article>
+    <header class="cs-hero">
+      <a class="crumb" href="../projects.html">← All projects</a>
+      <p class="kicker">Clinical trial data · CDISC · OMOP</p>
+      <h1>A clinical trial moved from CDISC SDTM and ADaM to OMOP, and what it loses on the way</h1>
+      <p class="lead">Trial data live in CDISC standards, and observational research increasingly runs on OMOP. This project takes one public Alzheimer’s disease trial from SDTM into both ADaM and OMOP, then runs two of its analyses on each side to see which information is lost.</p>
+      <div class="cs-actions">
+        <a class="btn" href="https://github.com/barbavegeta/cdisc-pilot-omop" target="_blank" rel="noopener"><svg class="i i-fill" aria-hidden="true"><use href="#ico-github"/></svg>View the code ↗</a>
+      </div>
+      <dl class="cs-meta"><div><dt>Context</dt><dd>Portfolio project</dd></div><div><dt>Data</dt><dd>CDISC Pilot 01, public: 306 subjects, 254 of them randomised, in 22 SDTM and 10 ADaM datasets</dd></div><div><dt>Methods</dt><dd>define.xml parsing, ADaM derivation, OMOP CDM v5.4 mapping specification, text-to-concept crosswalks, information-loss audit</dd></div><div><dt>Stack</dt><dd>R, admiral, Python, dbt, PostgreSQL, OHDSI DataQualityDashboard, Docker, GitHub Actions</dd></div></dl>
+      <figure class="cs-cover"><img src="../assets/img/cdisc-omop-analyses.webp" width="2173" height="720" alt="Two dot plots by trial arm. A plain OMOP query gives lower values than the ADaM for adverse event incidence and for ADAS-Cog change at week 24, most of all in the low-dose arm. OMOP with the analysis rules falls on the ADaM values." decoding="async"/><figcaption>The same two analyses from the trial’s ADaM datasets, from a plain OMOP query, and from OMOP with the trial’s rules applied.</figcaption></figure>
+      <div class="cs-stats"><div class="cs-stat"><b>106 / 313</b><span>SDTM variables with no home in the OMOP CDM</span></div><div class="cs-stat"><b>−0.01</b><span>points of ADAS-Cog change in the low-dose arm from a plain OMOP query, against 2.00 in the ADaM</span></div><div class="cs-stat"><b>289</b><span>of 1,126 treatment-emergent adverse event records stored outside OMOP’s condition table</span></div></div>
+    </header>
+
+    <div class="cs-layout">
+      <nav class="toc" aria-label="On this page"><span class="mono-label">On this page</span><a href="#question">The question</a><a href="#adam">ADaM</a><a href="#mapping">Mapping</a><a href="#quality">Data quality</a><a href="#events">Adverse events</a><a href="#adas">ADAS-Cog</a><a href="#trust">What to trust</a><a href="#limits">Limits</a></nav>
+      <div class="cs-body">
+      <section class="cs-sec" id="question" aria-labelledby="question-h">
+        <span class="kicker">The question</span>
+        <h2 id="question-h">Does a trial survive the move to OMOP?</h2>
+        <p>Trials are submitted to regulators such as the FDA in CDISC standards. SDTM holds the records as collected, and ADaM holds the datasets behind the statistical analysis. The OMOP Common Data Model was designed for observational health data, so moving a trial into it changes the structure and the coding of every record.</p>
+        <p>The test case is the public CDISC Pilot 01 study, which compared a xanomeline skin patch with placebo in mild to moderate Alzheimer’s disease. The same two analyses were run on the trial’s ADaM datasets and on an OMOP database built from its SDTM files.</p>
+      </section>
+<section class="cs-sec" id="adam" aria-labelledby="adam-h">
+        <span class="kicker">ADaM</span>
+        <h2 id="adam-h">Three analysis datasets rebuilt, every difference explained</h2>
+        <p>The subject-level, adverse event and ADAS-Cog datasets were re-derived from SDTM with the R package admiral, then compared with CDISC’s versions value by value.</p>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dataset</th><th>Records</th><th>Values compared</th><th>Values differing</th></tr></thead><tbody><tr><td>ADSL, subjects</td><td class="num">254</td><td class="num">11,938</td><td class="num">1</td></tr><tr><td>ADAE, adverse events</td><td class="num">1,191</td><td class="num">63,123</td><td class="num">8</td></tr><tr><td>ADQSADAS, ADAS-Cog</td><td class="num">12,463</td><td class="num">461,131</td><td class="num">274</td></tr></tbody></table></div>
+        <p>The differences have four causes, and in each the official dataset departs from its own written specification. In 19 ADAS-Cog records, for example, an observed score was overwritten by a carried-forward one. None of the four changes the primary analysis.</p>
+      </section>
+<section class="cs-sec" id="mapping" aria-labelledby="mapping-h">
+        <span class="kicker">Mapping</span>
+        <h2 id="mapping-h">The domain of the concept decides the table</h2>
+        <p>A machine-readable specification covers all 313 SDTM variables, and a validator fails if one is left without a decision. 106 of them have no home in the CDM, among them the MedDRA hierarchy, the planned visit schedule and the baseline flags.</p>
+        <ul class="bullets"><li><strong>Coded terms.</strong> The public files have no MedDRA or WHODrug codes, and Athena, the OMOP vocabulary service, releases MedDRA only to licence holders. Adverse events and medical history went to SNOMED by their text, and medications to RxNorm by name.</li><li><strong>Arms and populations.</strong> Planned and actual arms are observations, and each analysis population is a cohort.</li><li><strong>Dates.</strong> OMOP needs full dates and cannot mark an imputed one, so a lineage table outside the CDM keeps the original date strings.</li><li><strong>Questionnaires.</strong> Of 136 test codes, only the ADAS-Cog (11) total has a usable standard concept. The others keep custom concepts.</li></ul>
+      </section>
+<section class="cs-sec" id="quality" aria-labelledby="quality-h">
+        <span class="kicker">Data quality</span>
+        <h2 id="quality-h">12 failed checks, each with a written reason</h2>
+        <p>dbt builds the database on PostgreSQL, and its 61 data tests pass. Every laboratory and vital sign record has a LOINC concept, and 98.7% of medication records have an RxNorm one.</p>
+        <p>The OHDSI DataQualityDashboard ran 2,384 checks: 1,239 passed, 12 failed and the rest did not apply. Six failures come from design decisions, such as leaving questionnaire items without a standard concept, and three from the missing MedDRA and WHODrug vocabularies. Two trace back to vocabulary files. The last reflects the source, which has no procedures dataset.</p>
+      </section>
+<section class="cs-sec" id="events" aria-labelledby="events-h">
+        <span class="kicker">Adverse events</span>
+        <h2 id="events-h">A query of the condition table misses the skin reactions</h2>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Arm</th><th>ADaM</th><th>OMOP query</th><th>OMOP with the ADaM rules</th></tr></thead><tbody><tr><td>Placebo</td><td class="num">65/86 (75.6%)</td><td class="num">60/86 (69.8%)</td><td class="num">65/86 (75.6%)</td></tr><tr class="hl"><td>Xanomeline low dose</td><td class="num">77/84 (91.7%)</td><td class="num">75/96 (78.1%)</td><td class="num">77/84 (91.7%)</td></tr><tr><td>Xanomeline high dose</td><td class="num">76/84 (90.5%)</td><td class="num">64/72 (88.9%)</td><td class="num">76/84 (90.5%)</td></tr></tbody></table></div><p>Subjects with at least one treatment-emergent adverse event, safety population. The OMOP query counts events in the condition table that start on or after the first dose.</p>
+        <p>SNOMED concepts for many complaints belong to other OMOP domains, so 289 of the 1,126 treatment-emergent records sit outside that table. Of these, 229 are application site reactions, which a skin patch is expected to cause.</p>
+        <p>The denominators move too. SDTM gives low dose as the actual arm for 12 subjects randomised to high dose, because the 54 mg titration dose is all they received. The ADaM keeps them in the arm they were randomised to.</p>
+      </section>
+<section class="cs-sec" id="adas" aria-labelledby="adas-h">
+        <span class="kicker">ADAS-Cog</span>
+        <h2 id="adas-h">The visit labelled week&nbsp;24 holds half the answer</h2>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Arm</th><th>ADaM: n</th><th>Mean change</th><th>OMOP query: n</th><th>Mean change</th><th>OMOP with the SAP rules: n</th><th>Mean change</th></tr></thead><tbody><tr><td>Placebo</td><td class="num">79</td><td class="num">2.54</td><td class="num">59</td><td class="num">2.06</td><td class="num">79</td><td class="num">2.54</td></tr><tr class="hl"><td>Xanomeline low dose</td><td class="num">81</td><td class="num">2.00</td><td class="num">27</td><td class="num">−0.01</td><td class="num">81</td><td class="num">2.00</td></tr><tr><td>Xanomeline high dose</td><td class="num">74</td><td class="num">1.47</td><td class="num">30</td><td class="num">1.27</td><td class="num">74</td><td class="num">1.47</td></tr></tbody></table></div><p>Change from baseline in points, efficacy population. Higher scores mean worse cognition.</p>
+        <p>Only 116 of the 234 subjects have a result at the visit labelled WEEK 24, which is all the plain query can see. The statistical analysis plan (SAP) uses a window instead: any assessment after study day 140, with the one closest to day 168 preferred. That brings in 40 values from other visits. For 79 subjects with nothing in the window, the last earlier value is carried forward.</p>
+        <p>Every score needed for this is in OMOP. The rules are not.</p>
+      </section>
+<section class="cs-sec" id="trust" aria-labelledby="trust-h">
+        <span class="kicker">What to trust</span>
+        <h2 id="trust-h">The records travel, and the analysis rules have to be sent with them</h2>
+        <p>The OMOP version is reliable for who took part and what was recorded about them. To get the trial’s own results back, a researcher also needs:</p>
+        <ul class="bullets"><li>the list of tables that hold adverse events</li><li>the arm definition, randomised or received</li><li>the treatment-emergent rule and its date imputation</li><li>the visit windows, the baseline definition and the handling of missing visits</li></ul>
+        <p>With these applied, both analyses match the ADaM in every arm. The adverse event match also reads its dates from the lineage table, which someone given only the standard OMOP tables would not have.</p>
+      </section>
+<section class="cs-sec" id="limits" aria-labelledby="limits-h">
+        <span class="kicker">Limits</span>
+        <h2 id="limits-h">Limits worth knowing</h2>
+        <ul class="bullets"><li>This is one pilot study whose data were prepared to demonstrate the standards. It is not a full regulatory submission.</li><li>Three of the ten ADaM datasets were re-derived, and the trial’s statistical models were not rerun.</li><li>Terms without an exact match were reviewed one by one. No clinical coder or licensed MedDRA user has checked those choices.</li><li>The ADAS-Cog (11) total is mapped to the concept for the whole Alzheimer’s Disease Assessment Scale, because its cognitive part has no standard concept.</li></ul>
+        <p class="scope-note">Data: <a class="text-link" href="https://github.com/cdisc-org/sdtm-adam-pilot-project" target="_blank" rel="noopener">CDISC SDTM/ADaM Pilot Project</a>, © Clinical Data Interchange Standards Consortium (CDISC), used under its Terms of Use. The datasets and the OHDSI vocabularies are not redistributed.</p>
+      </section>
+      </div>
+    </div>
+
+    <nav class="next-proj" aria-label="More projects">
+      <a href="../projects/synthea-omop-rag.html"><span class="mono-label">← Previous</span><strong>From FHIR to OMOP to RAG: answering clinical questions from notes, and measuring it honestly</strong></a>
+      <a class="nx" href="../projects/pd-biomarker-model.html"><span class="mono-label">Next →</span><strong>A Parkinson’s biomarker data model, and an AI mapping agent held to a frozen gold standard</strong></a>
+    </nav>
+  </article>
+
+
+  <section class="cta reveal" aria-labelledby="cta-h">
+    <div>
+      <h2 id="cta-h">Get in touch</h2>
+      <p>I’m looking for bioinformatics roles in statistical genetics, transcriptomics and NGS analysis, especially where clinical or cell and gene therapy experience helps. Based in London, open to hybrid and remote.</p>
+    </div>
+    <div class="cta-side">
+      <a class="cta-email" href="mailto:barbagallo1@hotmail.it">barbagallo1@hotmail.it</a>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="../docs/Salvatore_Barbagallo_CV.pdf" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#ico-download"/></svg>Curriculum Vitae</a>
+        <a class="btn" href="https://www.linkedin.com/in/salvatore-barbagallo" target="_blank" rel="noopener"><svg class="i i-fill" aria-hidden="true"><use href="#ico-linkedin"/></svg>LinkedIn</a>
+        <a class="btn" href="https://github.com/barbavegeta" target="_blank" rel="noopener"><svg class="i i-fill" aria-hidden="true"><use href="#ico-github"/></svg>GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to top" title="Back to top">
+  <svg class="i" aria-hidden="true"><use href="#ico-arrow-up"/></svg>
+</button>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>© <span id="yr">2026</span> Salvatore Barbagallo · London, UK</span>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../index.html">Home</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../about.html">About</a>
+      <a href="../docs/Salvatore_Barbagallo_CV.pdf" target="_blank" rel="noopener">Resume ↗</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
